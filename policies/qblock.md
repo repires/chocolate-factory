@@ -1,43 +1,36 @@
 # Q-Block Policy
 
-**Rule:** Every pull request description must contain a Q-block — a fenced code block with the language tag `qblock` — summarizing:
+**Rule:** An agent reply that carries open questions for the person ends
+with a Q-block instead of asking the questions in prose:
 
-1. **What** the PR changes
-2. **Why** the change is needed (issue reference, motivation)
-3. **How** it was verified (tests, manual steps)
+- the reply opens with a `Readback:` line restating what was understood
+- the reply ends with exactly three `Qn:` lines at the end of the reply,
+  `n` cycling 1-9 across turns (Q9 is followed by Q1)
+- each question offers 2-4 options (`a` preferred, then `b`, `c`, `d`),
+  one of them `none`
+- an option the person already supplied is carried into the next block
+  shown in full, never shortened to "as above"
 
-**Format:**
-
-````markdown
-```qblock
-What: Add policy-as-code directory with branch-name, json-format, script-executable, attribution, qblock policies
-
-Why: ACMM Level 5 gap — governance category requires policy-as-code artifact (Fixes #14)
-
-How: scripts/gates.sh passes; policies/ directory created with 5 policy files
-```
-````
+This is AGENTS.md rule 4, restated. It governs agent replies, not pull
+request bodies; nothing requires a Q-block in a PR description.
 
 **Rationale:**
 
-- Standardizes PR descriptions for faster review
-- Makes changes traceable to requirements
-- Documents verification steps for reproducibility
+Questions that live in prose get lost. A fixed block at a fixed place
+makes every open question visible and answerable in one glance.
 
 **Enforcement:**
 
-Gate 6 in `scripts/gates.sh` checks for a `qblock` in PR body. Run locally:
+`scripts/check-qblock` validates the format in its `--selftest` mode,
+which gate 4 in `scripts/gates.sh` runs. The same script also runs as a
+Stop hook in agent sessions. Run the selftest directly:
 
 ```bash
-# Simulate gate check with a sample PR body file
-echo '```qblock
-What: test
-Why: test
-How: test
-```' > pr-body.md
-grep -q '```qblock' pr-body.md && echo "Q-block found"
+scripts/check-qblock --selftest
 ```
 
 **Violation remediation:**
 
-Add a qblock to your PR description using the format above. Ensure all three sections (What, Why, How) are present.
+If the checker fails, rewrite the tail of the reply: move the questions
+into three `Qn:` lines at the very end, each with its options, and add
+the `Readback:` line at the top.

@@ -43,7 +43,6 @@ jobs:
           name=$HEAD_REF; [ "$EVENT" = pull_request ] || name=$REF_NAME
           case "$ACTOR:$name" in
             'dependabot[bot]:dependabot/'*) echo "Dependabot branch, exempt"; exit 0 ;;
-            'policy-as-code[bot]:policy/'*) echo "Policy-as-code bot PR, exempt"; exit 0 ;;
           esac
           if [ "$EVENT" = pull_request ]; then
             ./scripts/check-branch-name "$HEAD_REF"

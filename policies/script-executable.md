@@ -1,10 +1,9 @@
 # Script Executable Policy
 
-**Rule:** Every tracked file under `scripts/` and `.githooks/` must carry the executable bit:
-
-```bash
-test -x <path>
-```
+**Rule:** Every tracked file under `scripts/`, `.githooks/`, and
+`tests/run` must be recorded in git with mode `100755` (not `100644`).
+Gate 3 in `scripts/gates.sh` reads the mode from the git index, so the
+bit must be staged, not just set on disk.
 
 **Rationale:**
 
@@ -14,17 +13,18 @@ test -x <path>
 
 **Enforcement:**
 
-Gate 3 in `scripts/gates.sh` verifies executable bits. Run:
+Gate 3 in `scripts/gates.sh` verifies the recorded modes. Run:
 
 ```bash
 scripts/gates.sh
+
 ```
 
-Or check manually:
+Or check the index directly:
 
 ```bash
-find scripts .githooks -type f -not -executable
-# Should return nothing
+git ls-files -s scripts .githooks tests/run
+# Every line should start with 100755
 ```
 
 **Violation remediation:**

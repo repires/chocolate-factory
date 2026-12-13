@@ -9,7 +9,7 @@ Each policy file documents a gate, the rule it enforces, and how to run it.
 - `json-format.md` — JSON file format rules
 - `script-executable.md` — Script and hook permissions
 - `attribution.md` — Commit message attribution rules
-- `qblock.md` — Q-block in pull request descriptions
+- `qblock.md` — Q-block format for agent replies carrying open questions
 - `workflow-actions-sha-pinned.rego` — Executable Rego rule: every `uses:` in
   `.github/workflows/` that names a GitHub Action is pinned to a full
   40-character commit SHA, not a floating tag. Local actions (`./…`) and

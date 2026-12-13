@@ -1,45 +1,40 @@
 # Branch Name Policy
 
-**Rule:** Branches must be named according to the following pattern:
+**Rule:** Every branch name must pass `scripts/check-branch-name`, the one
+definition of the naming rule. In summary:
 
-`<type>/<description>[-<number>]`
-
-Where:
-
-- `<type>` is one of: `feature`, `bugfix`, `hotfix`, `chore`, `docs`, `test`, `refactor`
-- `<description>` is a short, kebab-cased summary of the change
-- `<number>` is the related issue number (optional, recommended)
+- `<prefix>/<rest>` where the prefix is one of: `feat`, `fix`, `docs`,
+  `chore`, `sync`, `acmm`, `record`, `ci`, `quality`, `skills`, `scripts`,
+  `release`, `test`, `licence` (the default prefix is `feat`)
+- the name is at most 40 characters
+- the part after the prefix uses lowercase letters, digits, hyphens, and
+  dots, with no consecutive dots, no trailing dot or hyphen, and no dotted
+  segment that is a lone dot or `.git`
+- branches created by Dependabot always pass
 
 **Examples:**
 
-- `feature/add-policy-as-code`
-- `bugfix/fix-build-failure`
-- `hotfix/security-patch`
-- `chore/update-dependencies`
-- `docs/update-readme`
-- `test/add-unit-tests`
-- `refactor/cleanup-utils`
-- `feature/support-json-v2-42`
+- `feat/add-policy-as-code`
+- `acmm/policy-as-code`
+- `fix/build-failure-14`
 
 **Rationale:**
 
-- Consistent naming improves repository hygiene
-- Makes it easy to identify the purpose of a branch at a glance
-- Supports automation (e.g., version bump determination, release notes generation)
+AGENTS.md rule 3: one definition of the naming rule, repeated in the
+ruleset record and checked in several places, so a branch that passes one
+check passes them all.
 
 **Enforcement:**
 
-This policy is enforced via a pre-push hook or CI check. The check:
-
-1. Reads the current branch name
-2. Validates it matches the pattern `^(feature|bugfix|hotfix|chore|docs|test|refactor)/[a-z0-9-]+(-[0-9]+)?$`
-3. Fails the push if the branch name does not match
+- the pre-push hook runs `scripts/check-branch-name`
+- the `branch-name` CI workflow runs it via `scripts/gates.sh` gate 4
 
 **Violation remediation:**
 
-If your branch name does not match this policy, rename it:
+Rename the branch locally, or delete and recreate it if it is already on
+the remote:
 
 ```bash
-git branch -m <old-name> <new-name>
-git push origin :<old-name> <new-name>
+git branch -m <old-prefix>/<name> <new-prefix>/<name>
+git push origin :<old-prefix>/<name> <new-prefix>/<name>
 ```
